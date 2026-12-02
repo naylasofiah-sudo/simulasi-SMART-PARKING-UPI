@@ -1,267 +1,501 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lab Virtual Induksi Elektromagnetik</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART PARKING UPI – Dashboard Monitoring Petugas</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:"Trebuchet MS","Segoe UI",sans-serif;color:#12304f;background:linear-gradient(#e6f5ff,#aed6f0);min-height:100vh}
-.wrap{max-width:1020px;margin:0 auto;padding:14px}
-h1{font-size:1.4rem;margin:4px 0 8px}
-.lead{margin:0 0 12px;max-width:75ch;line-height:1.5}
-.hide{display:none!important}
-.hero{text-align:center;padding:26px 0 6px}
-.hero h1{font-size:2rem}
-.menu{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px}
-.mcard{flex:1 1 320px;text-align:left;background:#fff;border:3px solid #1c5fa8;border-radius:18px;padding:22px;font:inherit;color:#12304f;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.mcard:hover{transform:translateY(-4px);box-shadow:0 10px 22px rgba(28,95,168,.3)}
-.mcard h2{margin:12px 0 6px;font-size:1.2rem}
-.mcard ul{margin:0 0 14px;padding-left:18px;line-height:1.55}
-.go{display:inline-block;background:#f08a1c;color:#fff;border-radius:10px;padding:8px 18px;font-weight:700}
-.mag{display:flex;height:26px;width:120px;border:2px solid #12304f;border-radius:4px;overflow:hidden;animation:sl 2.6s ease-in-out infinite alternate}
-.mag i{flex:1}
-@keyframes sl{to{transform:translateX(70px)}}
-@media(prefers-reduced-motion:reduce){.mag{animation:none}}
-.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.bar h1{margin:0}
-.stage{position:relative;background:linear-gradient(#f3faff,#d6ecfa);border:3px solid #1c5fa8;border-radius:14px;overflow:hidden}
-canvas#cv{display:block;width:100%;aspect-ratio:900/440;touch-action:none;outline:none}
-.readout{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.94);border:2px solid #1c5fa8;border-radius:12px;padding:8px 12px;font-size:.86rem;line-height:1.6;min-width:210px}
-.readout b{float:right;margin-left:14px;font-variant-numeric:tabular-nums}
-.readout .ggl{color:#c0392b;font-size:1rem}
-.status{padding:10px 14px;background:#fff;border-top:2px solid #1c5fa8;font-weight:700;min-height:62px;white-space:pre-line;line-height:1.45}
-.panel{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
-.card{background:#fff;border:2px solid #9ec3e0;border-radius:14px;padding:10px 14px;flex:1 1 230px}
-.card h2{font-size:.95rem;margin:0 0 8px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-button.b{border:2px solid #1c5fa8;background:#fff;color:#1c5fa8;border-radius:10px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
-button.b:hover{background:#e6f1fb}
-button.b[aria-pressed=true]{background:#1c5fa8;color:#fff}
-button.u{color:#d63a2f;border-color:#d63a2f}button.u[aria-pressed=true]{background:#d63a2f}
-button.s{color:#2563c9;border-color:#2563c9}button.s[aria-pressed=true]{background:#2563c9}
-input[type=range]{width:100%;accent-color:#f08a1c}
-.sl{display:flex;justify-content:space-between;font-size:.8rem}
-.small{font-size:.82rem;margin-top:6px;line-height:1.4}
-#chF{font-weight:700;margin-top:8px;line-height:1.4}
-canvas#gr{width:100%;height:120px;display:block}
-:focus-visible{outline:3px solid #f08a1c;outline-offset:2px}
-@media(max-width:600px){.readout{font-size:.7rem;min-width:150px;padding:5px 8px}}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,system-ui,sans-serif}
+  body{background:radial-gradient(circle at 20% 5%,#0f2a3f,#050e17 85%);min-height:100vh;color:#fff;overflow-x:hidden}
+  .app{max-width:1600px;margin:0 auto;padding:14px 18px 100px}
+
+  /* HUD ATAS */
+  .hud{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:linear-gradient(180deg,rgba(5,20,32,.97),rgba(5,20,32,.82));backdrop-filter:blur(10px);border-bottom:1px solid #1a3a52;gap:14px;flex-wrap:wrap;border-radius:0 0 18px 18px;margin:-14px -18px 14px}
+  .logo{font-size:1.05rem;font-weight:800;letter-spacing:1.5px;display:flex;align-items:center;gap:8px}
+  .logo span{background:linear-gradient(135deg,#2d9cdb,#1f6e9e);font-size:.55rem;padding:4px 10px;border-radius:20px;letter-spacing:1px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .hud-stats{display:flex;gap:8px;flex-wrap:wrap}
+  .hud-chip{background:#0c2233;border:1px solid #1c3d56;border-radius:12px;padding:5px 12px;display:flex;flex-direction:column;min-width:70px}
+  .hud-chip .lbl{font-size:.52rem;text-transform:uppercase;letter-spacing:1px;color:#6c8da8;font-weight:700}
+  .hud-chip .val{font-size:1.05rem;font-weight:800;line-height:1.1}
+  .hud-chip .val.green{color:#2ecc71}
+  .hud-chip .val.blue{color:#2d9cdb}
+  .hud-chip .val.orange{color:#f1c40f}
+  .hud-chip .val.red{color:#e74c3c}
+  .hud-chip .val.purple{color:#9b59b6}
+
+  /* GEDUNG (KARTU RINGKASAN) */
+  .scene-wrap{position:relative;width:100%;display:flex;justify-content:center;margin-bottom:16px}
+  .building{position:relative;width:100%;max-width:1200px;background:linear-gradient(180deg,#0a1826,#061019);border-radius:14px 14px 4px 4px;border:2px solid #1c3d56;box-shadow:0 30px 80px -20px #000,inset 0 0 100px #00000080;padding:20px;margin-top:12px}
+  .building::before{content:'UPI SMART PARKING (MONITORING)';position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:.7rem;letter-spacing:5px;color:#2d9cdb;font-weight:800;text-shadow:0 0 20px #2d9cdb88;white-space:nowrap}
+  .building::after{content:'';position:absolute;bottom:-6px;left:-6px;right:-6px;height:8px;background:linear-gradient(90deg,#0f2a3f,#1f6e9e,#0f2a3f);border-radius:0 0 10px 10px;box-shadow:0 6px 20px #1f6e9e66}
+
+  .floor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .floor-card {
+    background: #0d1f2e;
+    border: 1px solid #1a3a52;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all .3s;
+  }
+  
+  .floor-card.led-hijau { box-shadow: inset 4px 0 0 #2ecc71, 0 0 15px #2ecc7133; }
+  .floor-card.led-kuning { box-shadow: inset 4px 0 0 #f1c40f, 0 0 15px #f1c40f33; }
+  .floor-card.led-merah { box-shadow: inset 4px 0 0 #e74c3c, 0 0 15px #e74c3c33; }
+
+  .floor-info { display: flex; flex-direction: column; gap: 4px; }
+  .floor-name { font-size: 1.1rem; font-weight: 800; color: #dbeaf6; display: flex; align-items: center; gap: 8px;}
+  .floor-name::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 8px currentColor; }
+  .floor-card.led-hijau .floor-name::before { background: #2ecc71; color: #2ecc71; }
+  .floor-card.led-kuning .floor-name::before { background: #f1c40f; color: #f1c40f; }
+  .floor-card.led-merah .floor-name::before { background: #e74c3c; color: #e74c3c; }
+  
+  .floor-desc { font-size: 0.75rem; color: #6c8da8; font-weight: 600; }
+  
+  .floor-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .floor-count { font-size: 1.3rem; font-weight: 800; color: #2d9cdb; line-height: 1; }
+  .floor-pct { font-size: 0.7rem; color: #8ab0cf; font-weight: 700; }
+
+  /* PANEL GRID */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+  .panel{background:linear-gradient(160deg,rgba(14,36,54,.92),rgba(5,16,26,.92));border-radius:18px;padding:14px 16px;border:1px solid #1c3d56;box-shadow:0 14px 30px -14px #000}
+  .panel h3{font-size:.85rem;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px;color:#dbeaf6;text-transform:uppercase}
+  .panel h3 .badge{font-size:.55rem;padding:2px 8px;border-radius:20px;background:#0c2a3b;color:#6ab8f0;letter-spacing:.5px}
+
+  /* CONTROLS */
+  .form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .form-row label{font-size:.7rem;color:#8ab0cf;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+  .form-row select,.form-row input[type=number],.form-row input[type=range]{background:#0a1f2e;border:1px solid #23506e;color:#fff;padding:8px 12px;border-radius:8px;font-size:.85rem;font-weight:600;outline:none;width:100%}
+  .form-row select:focus,.form-row input:focus{border-color:#2d9cdb}
+  .form-row input[type=range]{padding:0;height:6px;-webkit-appearance:none;appearance:none;background:#0a1f2e;border-radius:4px;border:none;cursor:pointer}
+  .form-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#2d9cdb;cursor:pointer;border:2px solid #fff;box-shadow:0 0 8px #2d9cdb}
+  .form-row input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#2d9cdb;cursor:pointer;border:2px solid #fff}
+  .range-value{font-size:.72rem;color:#2d9cdb;font-weight:700;text-align:right;margin-top:2px}
+
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap}
+  .btn{background:#0e2a3f;border:1px solid #23506e;color:#e0f0ff;border-radius:50px;padding:9px 16px;font-weight:700;font-size:.78rem;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px;flex:1;justify-content:center;min-width:60px}
+  .btn:hover{background:#143b56;border-color:#2d9cdb;transform:translateY(-1px)}
+  .btn:active{transform:scale(.96)}
+  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .btn.primary{background:linear-gradient(135deg,#2d9cdb,#1f6e9e);border-color:#6ab8f0}
+  .btn.primary:hover{background:linear-gradient(135deg,#3fb0ef,#2d9cdb)}
+  .btn.success{background:linear-gradient(135deg,#1f8b4c,#14663a);border-color:#2ecc71}
+  .btn.warning{background:linear-gradient(135deg,#b5871e,#8a6614);border-color:#f1c40f}
+  .btn.danger{background:linear-gradient(135deg,#c0392b,#8e2a1f);border-color:#e74c3c;color:#ffd5cf}
+
+  /* TABEL RIWAYAT */
+  .table-container{max-height:250px;overflow-y:auto;border-radius:8px;border:1px solid #1c3d56;}
+  .table-container::-webkit-scrollbar{width:6px}
+  .table-container::-webkit-scrollbar-thumb{background:#23506e;border-radius:4px}
+  table{width:100%;border-collapse:collapse;font-size:.75rem;text-align:left}
+  th{background:#0a1a24;color:#8ab0cf;padding:8px;position:sticky;top:0;font-weight:700;border-bottom:2px solid #1c3d56}
+  td{padding:6px 8px;border-bottom:1px solid #132b3d;color:#dbeaf6}
+  tr:hover td{background:#0f2938}
+  .log-in{color:#2ecc71;font-weight:700}
+  .log-out{color:#f1c40f;font-weight:700}
+
+  /* SYSTEM STATUS */
+  .sys-status{display:flex;flex-direction:column;gap:6px;}
+  .sys-item{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:#08141f;border-radius:6px;font-size:.75rem}
+  .sys-item .k{color:#8ab0cf;font-weight:600}
+  .sys-item .v{font-weight:800}
+  .v-green{color:#2ecc71}
+  .v-red{color:#e74c3c}
+  .v-yellow{color:#f1c40f}
+  .v-blue{color:#2d9cdb}
+
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:#0e2536;border:1px solid #2d9cdb;color:#dbeaf6;padding:11px 22px;border-radius:40px;font-size:.85rem;font-weight:700;box-shadow:0 12px 30px -6px #000,0 0 20px #2d9cdb44;opacity:0;transition:.35s;z-index:9999;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.error{border-color:#e74c3c;box-shadow:0 12px 30px -6px #000,0 0 20px #e74c3c44}
+  .toast.success{border-color:#2ecc71;box-shadow:0 12px 30px -6px #000,0 0 20px #2ecc7144}
+
+  @media(max-width:1000px){.grid-3{grid-template-columns:1fr 1fr}}
+  @media(max-width:760px){
+    .grid-2,.grid-3{grid-template-columns:1fr}
+    .floor-grid{grid-template-columns: 1fr;}
+    .hud-chip{min-width:60px;padding:4px 8px}
+    .hud-chip .val{font-size:.9rem}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-<div id="home">
-<div class="hero"><h1>Lab Virtual Induksi Elektromagnetik</h1>
-<p class="lead" style="margin:0 auto">Gerakkan magnet, putar kumparan, dan temukan sendiri bagaimana perubahan medan magnet menghasilkan listrik.</p></div>
-<div class="menu">
-<button class="mcard" id="go1"><div class="mag"><i style="background:#2563c9"></i><i style="background:#d63a2f"></i></div>
-<h2>Eksperimen 1: Hukum Faraday</h2>
-<ul><li>Fluks dan GGL induksi</li><li>Pengaruh kecepatan, lilitan, dan kekuatan magnet</li><li>Grafik Φ dan ε secara langsung</li></ul><span class="go">Mulai eksperimen</span></button>
-<button class="mcard" id="go2"><div class="mag"><i style="background:#d63a2f"></i><i style="background:#2563c9"></i></div>
-<h2>Eksperimen 2: Hukum Lenz</h2>
-<ul><li>Arah arus induksi dan kutub kumparan</li><li>Medan magnet induksi yang menentang perubahan</li><li>Tantangan tebak arah jarum</li></ul><span class="go">Mulai eksperimen</span></button>
-</div></div>
 
-<div id="lab" class="hide">
-<div class="bar"><button class="b" id="back">‹ Menu utama</button><h1 id="labTitle"></h1></div>
-<p class="lead" id="labDesc"></p>
-<div class="stage">
-<canvas id="cv" tabindex="0" aria-label="Simulasi: seret magnet atau pakai tombol panah"></canvas>
-<div class="readout">
-Jumlah lilitan <b id="rN">300</b><br>
-Kecepatan <b id="rV">0.00 m/s</b><br>
-Fluks Φ <b id="rF">0.00 mWb</b><br>
-ΔΦ/Δt <b id="rD">0.00 mWb/s</b><br>
-<span class="ggl">GGL (ε) <b id="rE">0.000 V</b></span>
+<div class="app">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="logo">🏍️ SMART PARKING UPI <span>v4.3 · DASHBOARD PETUGAS</span></div>
+    <div class="hud-stats">
+      <div class="hud-chip"><span class="lbl">Jam Simulasi</span><span class="val purple" id="hudTime">06:00</span></div>
+      <div class="hud-chip"><span class="lbl">Total Slot</span><span class="val blue" id="hudTotal">2800</span></div>
+      <div class="hud-chip"><span class="lbl">Terisi</span><span class="val orange" id="hudOccupied">0</span></div>
+      <div class="hud-chip"><span class="lbl">Kosong</span><span class="val green" id="hudAvailable">2800</span></div>
+      <div class="hud-chip"><span class="lbl">Keterisian</span><span class="val blue" id="hudPercent">0%</span></div>
+    </div>
+  </div>
+
+  <!-- VISUALISASI GEDUNG (KARTU RINGKASAN) -->
+  <div class="scene-wrap">
+    <div class="building" id="building">
+      <div class="floor-grid" id="floorGrid">
+        <!-- Diisi via JS -->
+      </div>
+      <div class="gate-bottom" style="position:relative; text-align:center; margin-top:14px; font-size:1.5rem;">🚧</div>
+      <div class="gate-label" style="position:relative; text-align:center; margin: 0 auto; width: max-content;">GERBANG UTAMA</div>
+    </div>
+  </div>
+
+  <!-- BARIS 1: PENGATURAN & STATUS -->
+  <div class="grid-3">
+    <div class="panel">
+      <h3>⚙️ Kontrol Simulasi <span class="badge" id="simStatusBadge">IDLE</span></h3>
+      <div class="form-row">
+        <label>Kecepatan Simulasi</label>
+        <input type="range" id="speedRange" min="0.5" max="8" step="0.5" value="2">
+        <div class="range-value" id="speedValue">2.0×</div>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn primary" id="startBtn">▶ Mulai</button>
+        <button class="btn warning" id="pauseBtn" disabled>⏸ Jeda</button>
+        <button class="btn success" id="resumeBtn" disabled>⏵ Lanjut</button>
+        <button class="btn danger" id="resetBtn">⟲ Reset</button>
+      </div>
+      <div class="btn-row" style="margin-top:6px">
+        <button class="btn" id="stepEnterBtn">⬆ Masuk 1</button>
+        <button class="btn" id="stepExitBtn">⬇ Keluar 1</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>📡 Status Sistem</h3>
+      <div class="sys-status">
+        <div class="sys-item"><span class="k">Status Monitoring</span><span class="v v-green" id="sysMonStatus">Sistem Aktif</span></div>
+        <div class="sys-item"><span class="k">Lantai Penuh</span><span class="v v-red" id="sysFullFloors">0 / 14</span></div>
+        <div class="sys-item"><span class="k">Pembaruan Terakhir</span><span class="v v-blue" id="sysLastUpdate">-</span></div>
+        <div class="sys-item"><span class="k">Total Kapasitas</span><span class="v v-blue">2800 Motor (14 Lantai)</span></div>
+      </div>
+      <div style="font-size:.7rem;color:#6c8da8;margin-top:12px;line-height:1.4">
+        *Simulasi virtual. Tidak terhubung ke sensor fisik atau RFID.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>📊 Keterisian Lantai</h3>
+      <div class="sys-status" id="floorStatusList" style="max-height:180px; overflow-y:auto; padding-right:4px;">
+        <!-- Diisi via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- BARIS 2: RIWAYAT AKTIVITAS -->
+  <div class="grid-2">
+    <div class="panel" style="grid-column: span 2;">
+      <h3>📝 Riwayat Aktivitas Petugas <span class="badge" id="logCount">0 entri</span></h3>
+      <div class="table-container">
+        <table id="logTable">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Aktivitas</th>
+              <th>Kendaraan</th>
+              <th>Lantai</th>
+              <th>Total Parkir</th>
+            </tr>
+          </thead>
+          <tbody id="logBody">
+            <tr><td colspan="5" style="text-align:center;color:#6c8da8;padding:12px">Belum ada aktivitas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
-<div class="status" id="status"></div>
-</div>
-<div class="panel">
-<div class="card"><h2>Jumlah lilitan kumparan</h2>
-<div class="row"><button class="b" id="n300" aria-pressed="true">300 lilitan</button><button class="b" id="n600" aria-pressed="false">600 lilitan</button></div></div>
-<div class="card"><h2>Kecepatan gerak magnet</h2>
-<input type="range" id="spd" min="60" max="600" value="300" aria-label="Kecepatan gerak magnet">
-<div class="sl"><span>Lambat</span><span>Cepat</span></div></div>
-<div class="card"><h2>Kekuatan magnet</h2>
-<input type="range" id="str" min="50" max="150" value="100" aria-label="Kekuatan magnet">
-<div class="sl"><span>Lemah</span><span>Kuat</span></div></div>
-<div class="card"><h2>Gerakkan magnet</h2>
-<div class="row"><button class="b" id="bIn">Ke kumparan</button><button class="b" id="bOut">Menjauh</button><button class="b" id="bAuto" aria-pressed="false">Gerak otomatis</button></div>
-<div class="small"><label><input type="checkbox" id="cF" checked> Tampilkan garis medan magnet</label><br>Seret magnet, atau fokus ke kanvas lalu tekan tombol ← →.</div></div>
-<div class="card only2"><h2>Kutub magnet yang didekatkan</h2>
-<div class="row"><button class="b u" id="pU" aria-pressed="true">Kutub U</button><button class="b s" id="pS" aria-pressed="false">Kutub S</button></div>
-<div class="small">Magnet mulai dari kiri. Setelah melewati pusat, sisi yang menghadap kumparan berganti.</div></div>
-<div class="card only2"><h2>Tantangan: tebak arah jarum</h2>
-<div id="chQ"></div>
-<div class="row" style="margin-top:8px"><button class="b" id="aL">Kiri</button><button class="b" id="aR">Kanan</button><button class="b" id="aN">Soal lain</button></div>
-<div id="chF"></div></div>
-<div class="card" style="flex-basis:100%"><h2>Grafik (5 detik terakhir): fluks Φ biru, GGL ε merah</h2><canvas id="gr"></canvas>
-<div class="small">Perhatikan: ε paling besar saat Φ berubah paling curam, bukan saat Φ paling besar.</div></div>
-</div>
-</div>
-</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-const W=900,H=440,XC=450,YC=290,A=70,PHI0=8e-4,MPP=.002,FS=6,MAXA=60,PX=765,PY=200;
-const LO=XC-360,HI=XC+300;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),gr=document.getElementById('gr'),gx=gr.getContext('2d');
-const $=id=>document.getElementById(id);
-let exp=1,N=300,pole=1,str=1,vmax=300,mx=XC-330,target=mx,dragging=false,grab=0,auto=false,showF=true;
-let eps=0,vel=0,dPhi=0,ang=0,ph=0,last=performance.now(),hist=[],ch=null;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const g=dx=>Math.pow(1+(dx/A)**2,-1.5);
-const phi=x=>pole*PHI0*str*g(x-XC);
+(function(){
+  'use strict';
+  console.log('🚀 Dashboard Monitoring Petugas UPI (14 Lantai) berjalan...');
 
-function resize(){
-  const d=devicePixelRatio||1,w=cv.clientWidth;
-  cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-  gr.width=Math.round(gr.clientWidth*d);gr.height=Math.round(120*d);
-}
-addEventListener('resize',resize);
-function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
-const onMag=p=>Math.abs(p.x-mx)<75&&Math.abs(p.y-YC)<45;
-cv.addEventListener('pointerdown',e=>{const p=pt(e);if(onMag(p)){dragging=true;auto=false;setAuto();grab=p.x-mx;cv.setPointerCapture(e.pointerId);}});
-cv.addEventListener('pointermove',e=>{const p=pt(e);if(dragging)target=clamp(p.x-grab,LO,HI);cv.style.cursor=dragging?'grabbing':onMag(p)?'grab':'default';});
-['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,()=>dragging=false));
-cv.addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();auto=false;setAuto();target=clamp(target+(e.key=='ArrowLeft'?-40:40),LO,HI);}});
+  // KONFIGURASI: 14 lantai (1a,1b,...,7a,7b), Kapasitas 200 Motor per lantai
+  const FLOORS = 14;
+  const CAP = 200;
+  const FLOOR_NAMES = [
+    '1a','1b','2a','2b','3a','3b','4a','4b',
+    '5a','5b','6a','6b','7a','7b'
+  ];
+  const TOTAL_CAP = FLOORS * CAP; // 2800
 
-function setAuto(){$('bAuto').setAttribute('aria-pressed',auto);}
-function setPole(p){pole=p;$('pU').setAttribute('aria-pressed',p==1);$('pS').setAttribute('aria-pressed',p==-1);}
-function setN(n){N=n;$('n300').setAttribute('aria-pressed',n==300);$('n600').setAttribute('aria-pressed',n==600);$('rN').textContent=n;}
-function newCh(){const p=Math.random()<.5?'U':'S',ap=Math.random()<.5;ch={p,ap,ans:((p=='U')==ap)?'kanan':'kiri'};
-  $('chQ').textContent='Kutub '+p+' '+(ap?'didekatkan':'dijauhkan')+' dari sebelah kiri kumparan. Jarum menyimpang ke mana?';$('chF').textContent='';}
-function answer(a){const ok=a==ch.ans;
-  $('chF').textContent=(ok?'Benar! ':'Belum tepat. ')+'Jarum ke '+ch.ans+': '+(ch.ap?'fluks bertambah, kumparan menolak dengan kutub '+ch.p:'fluks berkurang, kumparan menarik dengan kutub '+(ch.p=='U'?'S':'U'))+' di ujung kirinya. Buktikan di simulasi!';}
-function setExp(n){
-  exp=n;$('home').classList.add('hide');$('lab').classList.remove('hide');
-  $('labTitle').textContent=n==1?'Eksperimen 1: Hukum Faraday':'Eksperimen 2: Hukum Lenz';
-  $('labDesc').textContent=n==1
-    ?'Seret magnet keluar-masuk kumparan. GGL muncul hanya saat fluks berubah: makin cepat, makin banyak lilitan, dan makin kuat magnet, makin besar GGL.'
-    :'Pilih kutub, lalu dekatkan atau jauhkan magnet. Arus induksi selalu menentang perubahan fluks. Jarum ke kanan berarti ujung kiri kumparan menjadi kutub U.';
-  document.querySelectorAll('.only2').forEach(e=>e.classList.toggle('hide',n==1));
-  if(n==1)pole=1;else{setPole(1);newCh();}
-  mx=target=XC-330;vel=dPhi=eps=ang=0;auto=false;setAuto();hist=[];resize();
-}
-$('go1').onclick=()=>setExp(1);$('go2').onclick=()=>setExp(2);
-$('back').onclick=()=>{$('lab').classList.add('hide');$('home').classList.remove('hide');};
-$('n300').onclick=()=>setN(300);$('n600').onclick=()=>setN(600);
-$('pU').onclick=()=>setPole(1);$('pS').onclick=()=>setPole(-1);
-$('spd').oninput=e=>vmax=+e.target.value;$('str').oninput=e=>str=e.target.value/100;
-$('bIn').onclick=()=>{auto=false;setAuto();target=XC;};$('bOut').onclick=()=>{auto=false;setAuto();target=XC-330;};
-$('bAuto').onclick=()=>{auto=!auto;setAuto();if(auto)target=XC+220;};
-$('cF').onchange=e=>showF=e.target.checked;
-$('aL').onclick=()=>answer('kiri');$('aR').onclick=()=>answer('kanan');$('aN').onclick=newCh;
+  let slots = Array.from({length: FLOORS}, () => Array(CAP).fill(null));
+  let simMinute = 6*60;
+  let totalIn = 0, totalOut = 0;
+  let speed = 2;
+  let running = false, paused = false;
+  let simInterval = null;
 
-function arrow(x,y,dir,col){ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.fillStyle=col;
-  ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.fill();ctx.restore();}
-function loops(cx,rx,dir,col,al,lw,hs,os){
-  ctx.save();ctx.globalAlpha=al;ctx.strokeStyle=col;ctx.lineWidth=lw;
-  for(const s of[-1,1])hs.forEach((h0,k)=>{const o=s*os[k],h=s*h0;
-    ctx.beginPath();ctx.moveTo(cx-rx,YC+o);ctx.lineTo(cx+rx,YC+o);
-    ctx.bezierCurveTo(cx+rx+70,YC+o,cx+rx+70,YC+h,cx,YC+h);
-    ctx.bezierCurveTo(cx-rx-70,YC+h,cx-rx-70,YC+o,cx-rx,YC+o);ctx.stroke();
-    arrow(cx+8,YC+o,dir,col);arrow(cx,YC+h,-dir,col);});
-  ctx.restore();}
-function badge(x,y,t){ctx.fillStyle=t=='U'?'#d63a2f':'#2563c9';ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);}
-function coilHalf(front){
-  const n=N==300?9:16,sp=150/n,lw=N==300?6:4;
-  for(let i=0;i<n;i++){const xi=XC-75+(i+.5)*sp;
-    for(const[w,c]of front?[[lw,'#e58a3a'],[1.5,'#ffd6a8']]:[[lw,'#8f4814']]){
-      ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();
-      if(front)ctx.ellipse(xi,YC,13,58,0,Math.PI/2,Math.PI*1.5);else ctx.ellipse(xi,YC,13,58,0,-Math.PI/2,Math.PI/2);
-      ctx.stroke();}}
-}
-const P1=[[538,344],[538,385],[830,385],[830,225]],P2=[[538,236],[700,236],[700,225]];
-const plen=P=>P.slice(1).reduce((s,b,i)=>s+Math.hypot(b[0]-P[i][0],b[1]-P[i][1]),0),L1=plen(P1),L2=plen(P2);
-function along(P,s){for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  if(s<=l)return[a[0]+(b[0]-a[0])*s/l,a[1]+(b[1]-a[1])*s/l];s-=l;}return P[P.length-1];}
-function wire(P){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();}
-function dots(P,L,rev){ctx.fillStyle='#ffc21a';
-  for(let s=0;s<L;s+=26){let d=((s+ph)%L+L)%L;const q=along(P,rev?L-d:d);ctx.beginPath();ctx.arc(q[0],q[1],4,0,7);ctx.fill();}}
-function half(x,w,c1,c2){const q=ctx.createLinearGradient(0,YC-20,0,YC+20);q.addColorStop(0,c1);q.addColorStop(1,c2);ctx.fillStyle=q;ctx.fillRect(x,YC-20,w,40);}
+  // DOM Elements
+  const $ = id => document.getElementById(id);
+  const floorGrid = $('floorGrid');
+  const hudTime = $('hudTime'), hudTotal = $('hudTotal'), hudOccupied = $('hudOccupied'),
+        hudAvailable = $('hudAvailable'), hudPercent = $('hudPercent');
+  const startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resumeBtn = $('resumeBtn'), resetBtn = $('resetBtn');
+  const stepEnterBtn = $('stepEnterBtn'), stepExitBtn = $('stepExitBtn');
+  const speedRange = $('speedRange'), speedValue = $('speedValue');
+  const logBody = $('logBody'), logCount = $('logCount');
 
-function draw(){
-  ctx.clearRect(0,0,W,H);
-  // meja & penyangga
-  let q=ctx.createLinearGradient(0,405,0,H);q.addColorStop(0,'#b88a5a');q.addColorStop(1,'#8a643c');
-  ctx.fillStyle=q;ctx.fillRect(0,405,W,35);ctx.fillStyle='#d9ab78';ctx.fillRect(0,405,W,4);
-  ctx.fillStyle='#7a5a3c';ctx.fillRect(XC-50,346,14,59);ctx.fillRect(XC+36,346,14,59);
-  // rel magnet
-  ctx.strokeStyle='#9bb9d0';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(LO-60,YC+34);ctx.lineTo(HI+60,YC+34);ctx.stroke();ctx.setLineDash([]);
-  // kabel + arus
-  ctx.strokeStyle='#3b4a5c';ctx.lineWidth=4;ctx.lineJoin='round';wire(P1);wire(P2);
-  if(eps!==0){dots(P1,L1,false);dots(P2,L2,true);}
-  // galvanometer
-  q=ctx.createLinearGradient(0,70,0,225);q.addColorStop(0,'#ffffff');q.addColorStop(1,'#e4eef8');
-  ctx.fillStyle=q;ctx.strokeStyle='#1c5fa8';ctx.lineWidth=3;ctx.beginPath();ctx.rect(665,70,200,155);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#12304f';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('Galvanometer',PX,86);ctx.fillText('◄ kiri',703,214);ctx.fillText('kanan ►',828,214);
-  ctx.strokeStyle='#12304f';ctx.lineWidth=2;
-  for(let a=-MAXA;a<=MAXA;a+=10){const r=a*Math.PI/180,l=a%30==0?14:8;
-    ctx.beginPath();ctx.moveTo(PX+Math.sin(r)*(95-l),PY-Math.cos(r)*(95-l));ctx.lineTo(PX+Math.sin(r)*95,PY-Math.cos(r)*95);ctx.stroke();}
-  ctx.fillText('0',PX,PY-68);
-  const r=ang*Math.PI/180;
-  ctx.strokeStyle='#d63a2f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(PX,PY);ctx.lineTo(PX+Math.sin(r)*88,PY-Math.cos(r)*88);ctx.stroke();
-  ctx.fillStyle='#12304f';ctx.beginPath();ctx.arc(PX,PY,6,0,7);ctx.fill();
-  if(Math.abs(ang)>MAXA-.5){ctx.fillStyle='#d63a2f';ctx.fillText('di luar skala!',PX,PY+20);}
-  // kumparan belakang
-  coilHalf(false);
-  // garis medan
-  if(showF)loops(mx,65,pole,'#6b7fa8',.4,1.5,[72,100],[8,18]);
-  if(exp==2&&eps!==0)loops(XC,60,eps>0?1:-1,'#12a05b',Math.min(1,Math.abs(eps)/1.5+.35),2.5,[78,108],[10,24]);
-  // magnet
-  half(mx-65,65,pole==1?'#6b97f5':'#ff7468',pole==1?'#1a46a8':'#b5251b');
-  half(mx,65,pole==1?'#ff7468':'#6b97f5',pole==1?'#b5251b':'#1a46a8');
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(mx-65,YC-17,130,5);
-  ctx.strokeStyle='#12304f';ctx.lineWidth=2.5;ctx.strokeRect(mx-65,YC-20,130,40);
-  ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';
-  ctx.fillText(pole==1?'S':'U',mx-32,YC+1);ctx.fillText(pole==1?'U':'S',mx+32,YC+1);
-  if(!dragging&&Math.abs(vel)<5){ctx.fillStyle='#12304f';ctx.font='13px sans-serif';ctx.fillText('seret magnet',mx,YC-34);}
-  coilHalf(true);
-  ctx.fillStyle='#12304f';ctx.font='bold 13px sans-serif';ctx.fillText('Kumparan ('+N+' lilitan)',XC,YC-76);
-  if(exp==2&&eps!==0){const lp=eps<0?'U':'S';badge(XC-75,YC+84,lp);badge(XC+75,YC+84,lp=='U'?'S':'U');}
-}
-function drawGraph(){
-  const w=gr.width,h=gr.height;gx.setTransform(1,0,0,1,0,0);gx.clearRect(0,0,w,h);
-  gx.strokeStyle='#c5d6e6';gx.lineWidth=1;gx.beginPath();gx.moveTo(0,h/2);gx.lineTo(w,h/2);gx.stroke();
-  const line=(k,sc,c)=>{gx.strokeStyle=c;gx.lineWidth=2.5;gx.beginPath();
-    hist.forEach((p,i)=>{const x=i/300*w,y=h/2-clamp(p[k]/sc,-1,1)*h*.45;i?gx.lineTo(x,y):gx.moveTo(x,y);});gx.stroke();};
-  line(0,PHI0*1.5,'#2563c9');line(1,FS,'#d63a2f');
-}
-function statusText(){
-  const near=Math.abs(mx-XC)<35,moving=Math.abs(vel)>20;
-  if(eps===0){
-    if(!moving)return near?'Magnet diam di dalam kumparan: fluks Φ sedang besar, tetapi tidak berubah (ΔΦ/Δt = 0) → ε = 0.\nGGL bergantung pada laju perubahan fluks, bukan besar fluks.':'Magnet diam → tidak ada perubahan fluks → tidak ada arus induksi.';
-    return 'Magnet bergerak, tetapi ΔΦ/Δt ≈ 0 di titik ini (tepat di pusat kumparan atau sangat jauh) → ε ≈ 0.';
+  // Helper Waktu
+  function formatMin(min) {
+    const m = ((min % 1440) + 1440) % 1440;
+    return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
   }
-  if(exp==1)return 'ε = −N × ΔΦ/Δt = −'+N+' × ('+(dPhi*1000).toFixed(2)+' mWb/s) = '+eps.toFixed(2)+' V\nMakin cepat Φ berubah, makin besar simpangan jarum.';
-  const left=mx<XC,rightEnd=pole==1?'U':'S',facing=left?rightEnd:(rightEnd=='U'?'S':'U');
-  const leftPole=eps<0?'U':'S',cf=left?leftPole:(leftPole=='U'?'S':'U');
-  const appr=(mx-XC)*vel<0;
-  return appr?'Kutub '+facing+' didekatkan -> Kumparan membuat Kutub '+cf+' (Menolak)\nFluks bertambah, arus induksi menentang pertambahan itu.'
-             :'Kutub '+facing+' dijauhkan -> Kumparan membuat Kutub '+cf+' (Menarik)\nFluks berkurang, arus induksi mempertahankan fluks itu.';
-}
-function frame(t){
-  if($('lab').classList.contains('hide')){last=t;requestAnimationFrame(frame);return;}
-  const dt=Math.min(.05,(t-last)/1000)||.016;last=t;
-  if(auto&&!dragging&&Math.abs(target-mx)<1)target=target>XC-100?XC-330:XC+220;
-  const old=mx,d=target-mx,mv=vmax*dt;
-  mx+=Math.abs(d)<=mv?d:Math.sign(d)*mv;
-  const k=1-Math.exp(-dt/.06);
-  dPhi+=((phi(mx)-phi(old))/dt-dPhi)*k;vel+=((mx-old)/dt-vel)*k;
-  const e=-N*dPhi;eps=Math.abs(e)<.01?0:e;
-  ang+=(clamp(-eps/FS*MAXA,-MAXA,MAXA)-ang)*(1-Math.exp(-dt/.08));
-  ph+=-Math.sign(eps)*(30+Math.min(Math.abs(eps),4)*30)*dt;
-  hist.push([phi(mx),eps]);if(hist.length>300)hist.shift();
-  $('rV').textContent=(Math.abs(vel)<5?0:Math.abs(vel)*MPP).toFixed(2)+' m/s';
-  $('rF').textContent=(Math.abs(phi(mx))*1000).toFixed(2)+' mWb';
-  $('rD').textContent=(eps===0?0:dPhi*1000).toFixed(2)+' mWb/s';
-  $('rE').textContent=eps.toFixed(3)+' V';
-  $('status').textContent=statusText();
-  draw();drawGraph();requestAnimationFrame(frame);
-}
-setN(300);requestAnimationFrame(frame);
+
+  // Helper Data
+  function countOccupied(fi) { return slots[fi].filter(v=>v!==null).length; }
+  function totalOccupied() { return slots.reduce((s,f)=>s+f.filter(v=>v!==null).length,0); }
+
+  // Logika Rekomendasi: Prioritaskan lantai bawah (1a -> 7b)
+  function getTargetFloor() {
+    for (let f=0; f<FLOORS; f++) {
+      if (countOccupied(f) < CAP) return f;
+    }
+    return -1;
+  }
+
+  // --- RENDER DASHBOARD ---
+  function render() {
+    const totalInParkir = totalOccupied();
+    const kosong = TOTAL_CAP - totalInParkir;
+    const persen = Math.round((totalInParkir / TOTAL_CAP) * 100);
+
+    hudTime.textContent = formatMin(simMinute);
+    hudTotal.textContent = TOTAL_CAP;
+    hudOccupied.textContent = totalInParkir;
+    hudAvailable.textContent = kosong;
+    hudPercent.textContent = persen + '%';
+
+    let buildingHtml = '';
+    let fullFloorsCount = 0;
+
+    // Render dari lantai atas (7b) ke bawah (1a)
+    for (let i = FLOORS-1; i >= 0; i--) {
+      const occ = countOccupied(i);
+      const percent = Math.round(occ/CAP*100);
+
+      let led = 'led-hijau';
+      if (percent > 90) led = 'led-merah';
+      else if (percent > 70) led = 'led-kuning';
+
+      if (occ === CAP) fullFloorsCount++;
+
+      buildingHtml += `
+        <div class="floor-card ${led}">
+          <div class="floor-info">
+            <div class="floor-name">Lantai ${FLOOR_NAMES[i]}</div>
+            <div class="floor-desc">Kapasitas Maksimal: ${CAP} Motor</div>
+          </div>
+          <div class="floor-stats">
+            <div class="floor-count">${occ} <span style="font-size:0.8rem;color:#6c8da8">/ ${CAP}</span></div>
+            <div class="floor-pct">${percent}% Terisi</div>
+          </div>
+        </div>`;
+    }
+    floorGrid.innerHTML = buildingHtml;
+
+    // Status sistem
+    $('sysFullFloors').textContent = `${fullFloorsCount} / ${FLOORS}`;
+    $('sysLastUpdate').textContent = formatMin(simMinute);
+
+    // List kapasitas per lantai (di panel kanan)
+    let floorListHtml = '';
+    for (let i=FLOORS-1; i>=0; i--) {
+      const occ = countOccupied(i);
+      const pct = Math.round((occ/CAP)*100);
+      let statusText = 'Tersedia';
+      let colorClass = 'v-green';
+      if (pct > 90) { statusText = 'Penuh'; colorClass = 'v-red'; }
+      else if (pct > 70) { statusText = 'Hampir Penuh'; colorClass = 'v-yellow'; }
+
+      floorListHtml += `
+        <div class="sys-item">
+          <span class="k">Lantai ${FLOOR_NAMES[i]} (${occ}/${CAP})</span>
+          <span class="v ${colorClass}">${statusText} - ${pct}%</span>
+        </div>`;
+    }
+    $('floorStatusList').innerHTML = floorListHtml;
+  }
+
+  // --- LOG RIWAYAT ---
+  function addLog(type, lantai, totalSaatIni) {
+    if (logBody.querySelector('td[colspan="5"]')) logBody.innerHTML = '';
+
+    const tr = document.createElement('tr');
+    const typeStr = type === 'in' ? 'Masuk' : 'Keluar';
+    const typeClass = type === 'in' ? 'log-in' : 'log-out';
+
+    tr.innerHTML = `
+      <td>${formatMin(simMinute)}</td>
+      <td class="${typeClass}">${typeStr}</td>
+      <td>🏍️ Motor</td>
+      <td>${FLOOR_NAMES[lantai]}</td>
+      <td>${totalSaatIni} unit</td>
+    `;
+
+    logBody.appendChild(tr);
+    const container = logBody.closest('.table-container');
+    container.scrollTop = container.scrollHeight;
+
+    if (logBody.children.length > 50) {
+      logBody.removeChild(logBody.firstChild);
+    }
+    logCount.textContent = logBody.children.length + ' entri';
+  }
+
+  // --- AKSI MASUK & KELUAR (tanpa animasi) ---
+  function tryEnter() {
+    const targetFloor = getTargetFloor();
+    if (targetFloor === -1) {
+      showToast('❌ Semua lantai penuh! Motor tidak bisa masuk.', 'error');
+      return false;
+    }
+
+    const slotIdx = slots[targetFloor].indexOf(null);
+    slots[targetFloor][slotIdx] = 'motor';
+    totalIn++;
+
+    const totalSaatIni = totalOccupied();
+    addLog('in', targetFloor, totalSaatIni);
+    render();
+    showToast(`✅ Motor masuk ke Lantai ${FLOOR_NAMES[targetFloor]}`, 'success');
+    return true;
+  }
+
+  function tryExit() {
+    let targetFloor = -1;
+    for (let f=0; f<FLOORS; f++) {
+      if (countOccupied(f) > 0) { targetFloor = f; break; }
+    }
+    if (targetFloor === -1) {
+      showToast('❌ Parkiran kosong, tidak ada motor keluar.', 'error');
+      return false;
+    }
+
+    let slotIdx = -1;
+    for (let s=CAP-1; s>=0; s--) {
+      if (slots[targetFloor][s] !== null) { slotIdx = s; break; }
+    }
+
+    slots[targetFloor][slotIdx] = null;
+    totalOut++;
+
+    const totalSaatIni = totalOccupied();
+    addLog('out', targetFloor, totalSaatIni);
+    render();
+    showToast(`⬇️ Motor keluar dari Lantai ${FLOOR_NAMES[targetFloor]}`, 'success');
+    return true;
+  }
+
+  // --- SIMULASI WAKTU ---
+  function tick() {
+    if (!running || paused) return;
+
+    simMinute = (simMinute + 1) % 1440;
+
+    const hour = Math.floor(simMinute / 60);
+    let enterProb = 0.2;
+    let exitProb = 0.1;
+
+    if (hour >= 6 && hour < 12) { enterProb = 0.4; exitProb = 0.05; }
+    else if (hour >= 12 && hour < 18) { enterProb = 0.1; exitProb = 0.4; }
+
+    if (Math.random() < enterProb) tryEnter();
+    if (Math.random() < exitProb) tryExit();
+
+    render();
+  }
+
+  // --- EVENT LISTENERS ---
+  startBtn.addEventListener('click', () => {
+    if (running) return;
+    running = true; paused = false;
+    $('simStatusBadge').textContent = 'RUNNING';
+    $('simStatusBadge').style.color = '#2ecc71';
+    startBtn.disabled = true;
+    pauseBtn.disabled = false;
+    resumeBtn.disabled = true;
+
+    if (simInterval) clearInterval(simInterval);
+    simInterval = setInterval(tick, Math.max(100, 1000 / speed));
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    paused = true;
+    $('simStatusBadge').textContent = 'PAUSED';
+    $('simStatusBadge').style.color = '#f1c40f';
+    pauseBtn.disabled = true;
+    resumeBtn.disabled = false;
+  });
+
+  resumeBtn.addEventListener('click', () => {
+    paused = false;
+    $('simStatusBadge').textContent = 'RUNNING';
+    $('simStatusBadge').style.color = '#2ecc71';
+    pauseBtn.disabled = false;
+    resumeBtn.disabled = true;
+  });
+
+  resetBtn.addEventListener('click', () => {
+    if (simInterval) clearInterval(simInterval);
+    running = false; paused = false;
+    slots = Array.from({length: FLOORS}, () => Array(CAP).fill(null));
+    simMinute = 6 * 60; totalIn = 0; totalOut = 0;
+
+    logBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6c8da8;padding:12px">Belum ada aktivitas.</td></tr>';
+    logCount.textContent = '0 entri';
+    $('simStatusBadge').textContent = 'IDLE';
+    $('simStatusBadge').style.color = '#6c8da8';
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    resumeBtn.disabled = true;
+
+    render();
+    showToast('⟲ Sistem direset ke kondisi kosong.', 'info');
+  });
+
+  stepEnterBtn.addEventListener('click', () => { if(!running) tryEnter(); });
+  stepExitBtn.addEventListener('click', () => { if(!running) tryExit(); });
+
+  speedRange.addEventListener('input', (e) => {
+    speed = parseFloat(e.target.value);
+    speedValue.textContent = speed.toFixed(1) + '×';
+    if (running && !paused) {
+      clearInterval(simInterval);
+      simInterval = setInterval(tick, Math.max(100, 1000 / speed));
+    }
+  });
+
+  // Toast helper
+  let toastTimer;
+  function showToast(msg, type='info') {
+    const toastEl = $('toast');
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show ' + (type==='error'?'error':type==='success'?'success':'');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 2000);
+  }
+
+  // Init
+  render();
+  console.log('✅ Inisialisasi Dashboard Selesai. Total kapasitas: ' + TOTAL_CAP + ' motor');
+})();
 </script>
 </body>
 </html>
